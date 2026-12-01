@@ -30,15 +30,14 @@ jobs:
     timeout-minutes: 360
 
     env:
+      # autoconf-based packages refuse to run as root without this.
       FORCE_UNSAFE_CONFIGURE: 1
+      # Use the in-tree configuration.
       DEFCONFIG: jcow407.defconfig
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          fetch-tags: true
 
       - name: Install build dependencies
         run: |
@@ -58,8 +57,8 @@ jobs:
       - name: Configure for JCOW407
         run: |
           cp "$DEFCONFIG" .config
-          echo 'CONFIG_VERSION_CODE="0"' >> .config
           make defconfig
+          # Fail early if the target/profile did not resolve.
           grep -q '^CONFIG_TARGET_econet=y$' .config
           grep -q '^CONFIG_TARGET_econet_en7528=y$' .config
           grep -q '^CONFIG_TARGET_econet_en7528_DEVICE_jiofiber_jcow407=y$' .config
@@ -72,7 +71,7 @@ jobs:
       - name: Build firmware
         run: |
           echo "Building with $(nproc) jobs"
-          make -j"$(nproc)" REVISION="r0" VERSION_CODE="0" || make -j1 V=s REVISION="r0" VERSION_CODE="0"
+          make -j"$(nproc)" || make -j1 V=s
 
       - name: List artifacts
         run: |
