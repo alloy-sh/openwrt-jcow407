@@ -38,6 +38,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - name: Install build dependencies
         run: |
@@ -56,6 +59,7 @@ jobs:
 
       - name: Configure for JCOW407
         run: |
+          echo "261128.64654-jcow407" > version
           cp "$DEFCONFIG" .config
           make defconfig
           # Fail early if the target/profile did not resolve.
